@@ -9,9 +9,9 @@ model = joblib.load(MODEL_PATH)
 def predict_failure(machine_id, reading):
     probability = float(model.predict_proba(pd.DataFrame([reading]))[0, 1])
     # Example cut-offs for the demo, not engineering standards
-    if probability >= 0.5:
+    if probability >= 0.3:
         risk = "HIGH"
-    elif probability >= 0.2:
+    elif probability >= 0.1:
         risk = "MEDIUM"
     else:
         risk = "LOW"
