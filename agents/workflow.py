@@ -55,15 +55,37 @@ async def knowledge(state):
 
 async def planning(state):
     stock = await call(inventory, "check_inventory", {})
+    rows = await call(machine, "get_sensor_readings",
+                      {"machine_id": state["machine_id"], "limit": 1})
+
+    # Limits are decided by code, not by the LLM
+    wear = float(rows[0]["tool_wear"])
+    if wear >= 210:
+        wear_status = "Replacement limit (210 min) reached: replace the tool."
+    elif wear >= 180:
+        wear_status = "Inspection limit (180 min) passed: inspect the tool."
+    else:
+        wear_status = "Below the inspection limit (180 min)."
+
+    manual = "\n\n".join(p for p in state["manual"].split("\n\n")
+                         if not p.startswith("Tool wear"))
+    trend = state["trend"].split(", tool_wear")[0]
+
     reply = ollama.chat(model="qwen3.5:4b", think=False, messages=[
         {"role": "system", "content":
-            "Write a short maintenance recommendation using only the data given. "
-            "Give possible causes, actions and spare part stock. Do not invent facts."},
-        {"role": "user", "content":
-            f"Machine: {state['machine_id']}\nTrend: {state['trend']}\n"
-            f"Prediction: {state['prediction']}\nManual:\n{state['manual']}\n"
-            f"Stock: {stock}"}])
-    return {"stock": stock, "report": reply.message.content}
+            "List possible causes and actions using only the data given. "
+            "Do not mention tool wear limits, replacement timing or spare stock. "
+            "Keep it short."},
+        {"role": "user", "content": f"Trend: {trend}\nManual:\n{manual}"}])
+
+    stock_lines = "\n".join(
+        f"- {s['part_name']}: {s['quantity']} in stock, reorder level "
+        f"{s['reorder_level']} ({'LOW' if s['low_stock'] else 'OK'})" for s in stock)
+    report = (f"**{state['machine_id']}: {state['prediction']['risk_level']} risk "
+              f"({state['prediction']['failure_probability']:.1%})**\n\n"
+              f"**Tool wear:** {wear:.0f} min. {wear_status}\n\n"
+              f"{reply.message.content}\n\n**Spare parts**\n\n{stock_lines}")
+    return {"stock": stock, "report": report}
 
 
 def route(state):
@@ -83,19 +105,18 @@ app = graph.compile()
 
 async def main():
     state = await app.ainvoke({"machine_id": "M104"})
-    print("Trend:", state["trend"])
-    print("Prediction:", state["prediction"])
     if "report" not in state:
         return print("Low risk. No action needed.")
-    print("\nSAFETY FIRST: Stop the machine and apply lockout/tagout before any inspection.\n")
+    print("SAFETY FIRST: Stop the machine and apply lockout/tagout before any inspection.\n")
     print(state["report"])
-    if input("\nApprove maintenance ticket? (yes/no): ").strip().lower() == "yes":
+    if input("\nDraft a maintenance ticket? (yes/no): ").strip().lower() == "yes":
         ticket = await call(maintenance, "create_maintenance_ticket", {
             "machine_id": state["machine_id"],
             "description": "Inspect tool and spindle bearing"})
-        print("Ticket created:", ticket)
+        print("Ticket drafted. Approve it in the dashboard:", ticket)
     else:
         print("No ticket created.")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

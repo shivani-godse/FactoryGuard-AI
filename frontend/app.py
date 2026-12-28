@@ -43,3 +43,13 @@ for t in tickets:
             requests.post(f"{API}/maintenance/tickets/{t['id']}/approve",
                           timeout=30).raise_for_status()
             st.rerun()
+
+st.subheader("AI Assistant")
+question = st.chat_input("Ask about your machines")
+if question:
+    st.chat_message("user").write(question)
+    with st.spinner("Thinking..."):
+        response = requests.post(f"{API}/chat", params={"question": question},
+                                 timeout=600)
+        response.raise_for_status()
+    st.chat_message("assistant").markdown(response.json()["answer"])            

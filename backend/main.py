@@ -3,20 +3,30 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 
-sys.path.append(str(Path(__file__).resolve().parent.parent / "ml"))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.append(str(ROOT / "ml"))
+sys.path.append(str(ROOT / "agents"))
 from rank_machines import engine, rank_machines
+from assistant import answer
 
 app = FastAPI(title="FactoryGuard AI")
 
 
-def fetch(sql):
+def fetch(sql, params=None):
     with engine.connect() as db:
-        return [dict(row) for row in db.execute(text(sql)).mappings()]
+        return [dict(row) for row in db.execute(text(sql), params or {}).mappings()]
 
 
 @app.get("/machines/risk")
 def machine_risk():
     return rank_machines()
+
+
+@app.get("/machines/{machine_id}/readings")
+def readings(machine_id: str):
+    return fetch("SELECT recorded_at, torque, rotational_speed, tool_wear "
+                 "FROM sensor_readings WHERE machine_id = :m ORDER BY recorded_at",
+                 {"m": machine_id})
 
 
 @app.get("/inventory")
@@ -42,9 +52,7 @@ def approve(ticket_id: int):
                    {"a": f"Ticket {ticket_id} approved"})
     return {"ticket_id": ticket_id, "status": "APPROVED"}
 
-@app.get("/machines/{machine_id}/readings")
-def readings(machine_id: str):
-    query = text("SELECT recorded_at, torque, rotational_speed, tool_wear "
-                 "FROM sensor_readings WHERE machine_id = :m ORDER BY recorded_at")
-    with engine.connect() as db:
-        return [dict(r) for r in db.execute(query, {"m": machine_id}).mappings()]
+
+@app.post("/chat")
+async def chat(question: str):
+    return {"answer": await answer(question)}
