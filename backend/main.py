@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT / "ml"))
 sys.path.append(str(ROOT / "agents"))
 from rank_machines import engine, rank_machines
-from assistant import answer
+from supervisor import answer
 
 app = FastAPI(title="FactoryGuard AI")
 
