@@ -78,7 +78,8 @@ async def knowledge_agent(state):
             "Answer only from the manual text. If the answer is not there, say so."},
         {"role": "user", "content":
             f"Manual:\n{found['manual']}\n\nQuestion: {state['question']}"}])
-    return done(state, "knowledge", reply.message.content)
+    return done(state, "knowledge", reply.message.content
+                + "\n\nRetrieved from: " + "; ".join(found["sources"]))
 
 
 def next_agent(state):

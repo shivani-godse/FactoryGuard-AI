@@ -22,6 +22,7 @@ class State(TypedDict, total=False):
     manual: str
     stock: list
     report: str
+    sources: list
 
 
 async def call(server, tool, args):
@@ -50,8 +51,9 @@ async def knowledge(state):
         "manuals", query=embedder.encode(state["trend"], normalize_embeddings=True).tolist(),
         limit=2).points
     client.close()
-    return {"manual": "\n\n".join(h.payload["text"] for h in hits)}
-
+    return {"manual": "\n\n".join(h.payload["text"] for h in hits),
+            "sources": [f"{h.payload['source']}: {h.payload['text'].splitlines()[0]}"
+                        for h in hits]}
 
 async def planning(state):
     stock = await call(inventory, "check_inventory", {})

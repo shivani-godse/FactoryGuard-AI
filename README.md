@@ -48,7 +48,7 @@ Needs Python, PostgreSQL and Ollama. Commands are for Windows PowerShell.
    python ml/load_data.py
    python ml/train.py
    python database/setup_db.py   # resets the tables
-   python rag/search.py
+   python rag/ingest.py
    ```
 5. Start the backend and dashboard in two terminals:
    ```powershell
@@ -60,7 +60,7 @@ Needs Python, PostgreSQL and Ollama. Commands are for Windows PowerShell.
 
 - No login or roles, so run it locally only.
 - The LLM supervisor routed 10/10 untuned test questions correctly (20/20 on the questions used to tune it). This is a small, hand-written test set.
-- The manual is very small and retrieval has not been formally evaluated.
+- Small synthetic manuals (13 sections). Retrieval scored 11/12 top-1 and 12/12 top-2 on hand-written questions. Answer faithfulness has not been evaluated.
 - Only four core tests so far (`python -m pytest`), and no Docker setup yet.
 
 ## Next steps
