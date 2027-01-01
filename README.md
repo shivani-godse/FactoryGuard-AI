@@ -58,11 +58,22 @@ Needs Python, PostgreSQL and Ollama. Commands are for Windows PowerShell.
 
 ## Limitations
 
-- No login or roles, so run it locally only.
 - The LLM supervisor routed 10/10 untuned test questions correctly (20/20 on the questions used to tune it). This is a small, hand-written test set.
 - Small synthetic manuals (13 sections). Retrieval scored 11/12 top-1 and 12/12 top-2 on hand-written questions. Answer faithfulness has not been evaluated.
-- Only four core tests so far (`python -m pytest`), and no Docker setup yet.
+- Only four core tests so far (`python -m pytest`).
+
+## Run with Docker
+
+Needs Docker Desktop, Ollama with `qwen3.5:4b`, and `DB_PASSWORD` in `.env`.
+
+```powershell
+docker compose build
+docker compose run --rm backend sh -c "python ml/load_data.py && python ml/train.py && python database/setup_db.py && python rag/ingest.py"
+docker compose up
+```
+
+Open http://localhost:8501.
 
 ## Next steps
 
-Tests, a larger manual with RAG evaluation, login and roles, Docker.
+Tests, a larger manual with RAG evaluation
