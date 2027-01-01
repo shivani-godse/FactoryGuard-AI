@@ -74,6 +74,4 @@ docker compose up
 
 Open http://localhost:8501.
 
-## Next steps
 
-Tests, a larger manual with RAG evaluation
