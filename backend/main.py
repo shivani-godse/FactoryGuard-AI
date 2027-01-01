@@ -56,3 +56,14 @@ def approve(ticket_id: int):
 @app.post("/chat")
 async def chat(question: str):
     return {"answer": await answer(question)}
+
+@app.post("/maintenance/tickets")
+def draft_ticket(machine_id: str, description: str):
+    with engine.begin() as db:
+        ticket_id = db.execute(text(
+            "INSERT INTO maintenance_tickets (machine_id, description, status) "
+            "VALUES (:m, :d, 'PENDING_APPROVAL') RETURNING id"),
+            {"m": machine_id, "d": description}).scalar_one()
+        db.execute(text("INSERT INTO audit_logs (action) VALUES (:a)"),
+                   {"a": f"Ticket {ticket_id} drafted for {machine_id}"})
+    return {"ticket_id": ticket_id}

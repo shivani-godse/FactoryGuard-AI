@@ -37,6 +37,12 @@ st.subheader("Spare parts")
 st.dataframe(pd.DataFrame(get("/inventory")), hide_index=True)
 
 st.subheader("Maintenance tickets")
+if st.button(f"Draft ticket for {machine}"):
+    requests.post(f"{API}/maintenance/tickets", timeout=30, params={
+        "machine_id": machine,
+        "description": "Inspect machine and review sensor trends"}).raise_for_status()
+    st.rerun()
+
 for t in tickets:
     st.write(f"#{t['id']} | {t['machine_id']} | {t['description']} | {t['status']}")
     if t["status"] == "PENDING_APPROVAL":
