@@ -9,10 +9,12 @@ from rank_machines import rank_machines
 SAFETY = "SAFETY FIRST: Stop the machine and apply lockout/tagout before any inspection."
 
 PROMPT = """You route factory maintenance questions to agents.
-investigate: diagnose one machine (why it failed or stopped, what maintenance it needs)
-risk: failure probability of one machine or ranking of machines
+investigate: ONLY to diagnose a specific machine: why it failed or stopped, what is wrong with it, or what maintenance it needs. Includes spare stock, so do not add inventory.
+risk: how likely machines are to fail, or ranking them
 inventory: spare part stock
-knowledge: general how-to questions answered from the manual
+knowledge: general how-to, cause or safety questions with no specific machine
+Questions only about likelihood of failure are risk, not investigate.
+How-to questions with no machine are knowledge, not investigate.
 Reply with only the agent names needed, separated by commas."""
 
 

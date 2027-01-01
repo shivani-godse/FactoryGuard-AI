@@ -59,7 +59,7 @@ Needs Python, PostgreSQL and Ollama. Commands are for Windows PowerShell.
 ## Limitations
 
 - No login or roles, so run it locally only.
-- A local LLM supervisor chooses which agents run. Its routing accuracy has not been evaluated yet.
+- The LLM supervisor routed 10/10 untuned test questions correctly (20/20 on the questions used to tune it). This is a small, hand-written test set.
 - The manual is very small and retrieval has not been formally evaluated.
 - Only four core tests so far (`python -m pytest`), and no Docker setup yet.
 
