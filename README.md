@@ -6,7 +6,7 @@ A local AI assistant for predictive maintenance. It predicts machine failure ris
 
 ## How it works
 
-Streamlit dashboard → FastAPI → keyword router → LangGraph workflow → MCP tools → PostgreSQL
+Streamlit dashboard → FastAPI → LLM supervisor → LangGraph workflow → MCP tools → PostgreSQL
 
 - **Failure prediction:** XGBoost with calibrated probabilities
 - **Manual search:** bge-small-en-v1.5 embeddings in Qdrant
@@ -59,10 +59,10 @@ Needs Python, PostgreSQL and Ollama. Commands are for Windows PowerShell.
 ## Limitations
 
 - No login or roles, so run it locally only.
-- The assistant routes questions by keywords, not with an LLM supervisor.
+- A local LLM supervisor chooses which agents run. Its routing accuracy has not been evaluated yet.
 - The manual is very small and retrieval has not been formally evaluated.
 - Only four core tests so far (`python -m pytest`), and no Docker setup yet.
 
 ## Next steps
 
-Tests, a larger manual with RAG evaluation, login and roles, an LLM supervisor, Docker.
+Tests, a larger manual with RAG evaluation, login and roles, Docker.
