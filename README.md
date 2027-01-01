@@ -61,7 +61,7 @@ Needs Python, PostgreSQL and Ollama. Commands are for Windows PowerShell.
 - No login or roles, so run it locally only.
 - The assistant routes questions by keywords, not with an LLM supervisor.
 - The manual is very small and retrieval has not been formally evaluated.
-- No automated tests or Docker setup yet.
+- Only four core tests so far (`python -m pytest`), and no Docker setup yet.
 
 ## Next steps
 
