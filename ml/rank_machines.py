@@ -9,7 +9,7 @@ from predict import predict_failure
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 engine = create_engine(URL.create(
     "postgresql+psycopg", username="postgres", password=os.environ["DB_PASSWORD"],
-    host="localhost", port=5432, database="factoryguard"))
+    host=os.getenv("DB_HOST", "localhost"), port=5432, database="factoryguard"))
 
 # Latest reading for each machine
 QUERY = """

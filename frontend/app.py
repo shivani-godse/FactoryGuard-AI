@@ -1,8 +1,9 @@
 import pandas as pd
 import requests
 import streamlit as st
+import os
 
-API = "http://127.0.0.1:8000"
+API = os.getenv("API_URL", "http://127.0.0.1:8000")
 
 
 def get(path):
